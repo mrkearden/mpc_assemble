@@ -1,0 +1,14 @@
+!------ Skeleton for body section -----
+Body 1
+  Name = support
+End
+
+!------ Skeleton for boundary section -----
+Boundary Condition 1
+  Name = base
+End
+
+Boundary Condition 2
+  Name = bnry3
+End
+

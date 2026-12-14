@@ -1,0 +1,121 @@
+Header
+  CHECK KEYWORDS Warn
+  Mesh DB "." "mesh"
+  Include Path ""
+  Results Directory "res"
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 3D
+  Simulation Type = Steady State
+  Steady State Max Iterations = 1
+  Output Intervals = 1
+  Post File = "abaqus_5_1_17.vtu"
+End
+
+Constants
+  Gravity(4) = 0 -1 0 9.82
+End
+
+! ------------------------------------------------------------------------------
+! Bodies
+! ------------------------------------------------------------------------------
+Body 1
+  Name = "Structural_Beams"
+  Target Bodies(1) = 1
+  Equation = 1
+  Material = 1
+End
+
+Body 2
+  Name = "MPC_Graph_Connectors"
+  Target Bodies(1) = 2
+  Equation = 1
+  Material = 2
+End
+
+! ------------------------------------------------------------------------------
+! Materials
+! ------------------------------------------------------------------------------
+Material 1
+  Name = "Steel_Beam"
+  Density = 7850.0
+  Youngs Modulus = 2.0e11
+  Poisson Ratio = 0.3
+  Shear Modulus = 2.0e11
+  Cross Section Area = 1.0e-4
+  Second Moment of Area 2 = 1.0e-8
+  Second Moment of Area 3 = 1.0e-8
+  Torsional Constant = 2.0e-8
+  Director(3) = 0.0 0.0 1.0
+End
+
+Material 2
+  Name = "Dummy_Zero_Stiffness"
+  Density = 1.0e-12
+  Youngs Modulus = 1.0e-6
+  Poisson Ratio = 0.3
+  shear modulus = 1.0E-6
+  Cross Section Area = 1.0e-12
+  Second Moment of Area 2 = 1.0e-16
+  Second Moment of Area 3 = 1.0e-16
+  Torsional Constant = 1.0e-16
+  Director(3) = 0.0 0.0 1.0
+End
+
+! ------------------------------------------------------------------------------
+! Equation & BeamSolver
+! ------------------------------------------------------------------------------
+Equation 1
+  Name = "Beam_MPC_Verification"
+  Active Solvers(2) = 1 2
+End
+
+Solver 1
+  Equation = "Beam Equations"
+ Procedure = "BeamSolver3D" "TimoshenkoSolver"
+  Linear System Solver = Direct
+  Linear System Direct Method = MUMPS
+  Steady State Convergence Tolerance = 1.0e-8
+End
+
+Solver 2
+  Equation = "SaveScalars"
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "mpc_verification.dat"
+  Save Coordinates(7,3) = 0.0 0.0 0.0  1.0 0.0 0.0  2.0 0.0 0.0  0.0 2.0 0.0  0.0 2.0 0.0  2.0 2.0 0.0  2.0 3.0 0.0
+End
+
+! ------------------------------------------------------------------------------
+! Boundary Conditions
+! ------------------------------------------------------------------------------
+Boundary Condition 1
+  Name = "Clamp_Node_1_and_Trigger_MPC"
+  Target Nodes(1) = 1
+
+  U 1 = Real 0.0
+  U 2 = Real 0.0
+  U 3 = Real 0.0
+  Theta 1 = Real 0.0
+  Theta 2 = Real 0.0
+  Theta 3 = Real 0.0
+
+  ! Invoke custom Abaqus-style *EQUATION / *MPC procedure
+  U 1 Load = Variable Time
+  Real Procedure "MPCModule" "ApplyMPC"
+  MPC File = String "mpc.inp"
+  MPC Penalty Factor = Real 1.0e6
+End
+
+Boundary Condition 2
+  Name = "Tip_Load_at_Node_7"
+  Target Nodes(1) = 7
+  U 1 Load = Real 10.0
+End
+
+Boundary Condition 3
+  Name = "Load_Node_3"
+  Target Nodes(1) = 3
+  U 2 Load = Real 5.0
+End

@@ -1,0 +1,79 @@
+! Benchmark problem: Multi-Point Constraint (MPC) equations in Eigenvalue Analysis
+! Zero dummy elements required; orphan pilot node 2329 mass is condensed algebraically.
+
+Check Keywords "Warn"
+
+Header
+  Mesh DB "." "support"
+  Results Directory "res"
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 3D
+  Simulation Type = Steady
+  Output Intervals = 1
+  Steady State Max Iterations = 1
+  Post File = "eigen.vtu"
+End
+
+Body 1
+  Target Bodies(1) = 1
+  Equation = 1
+  Material = 1
+End
+
+Material 1
+  Poisson Ratio = Real 0.30
+  Youngs Modulus = Real 3.0E6
+  Shell Thickness = Real 0.25
+  Density = Real 0.2833
+End
+
+Equation 1
+  Active Solvers(1) = 1
+End
+
+Solver 1
+  Equation = "Shell equations"
+  Procedure = "ShellSolver" "ShellSolver"
+  Assembly Solvers(1) = 2
+  MPC File = String "6dof.inp"
+  MPC Penalty Factor = Real 1.0e5
+  MPC Mass Node = Integer 2329
+  MPC Mass Vector(3) = Real 1000.0 1000.0 1000.0
+
+  Large Deflection = False
+  Displace Mesh = False
+  Nonlinear System Max Iterations = 1
+  Nonlinear System Convergence Tolerance = 1e-7
+
+Eigen Analysis = Logical True
+  Eigen System Values = Integer 30
+  Eigen System Select = String "Smallest Magnitude"
+  Eigen System Shift = Real 1.0e-12
+  Eigen System Convergence Tolerance = Real 1.0e-9
+  Eigen System Max Iterations = Integer 3000
+
+  Linear System Solver = Direct
+  Linear System Iterative Method = BigStabl
+  Linear System Max Iterations = 6000
+  Linear System Convergence Tolerance = 1e-6
+  Linear System Direct Method = banded
+  Linear System Refactorize = Logical True
+  Steady State Convergence Tolerance = 1e-05
+End
+
+Solver 2
+  Equation = "Assemble MPCs"
+  Exec Solver = Never
+  Procedure = "MPCAssembly" "MPCAssembler"
+  Target Solver = Integer 1
+End
+
+Boundary Condition 1
+  Target Boundaries(1) = 1
+  U 1 = Real 0.0
+  U 2 = Real 0.0
+  U 3 = Real 0.0
+End

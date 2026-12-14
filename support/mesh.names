@@ -1,0 +1,5 @@
+! ----- names for bodies -----
+$ support = 1
+! ----- names for boundaries -----
+$ base = 1
+$ bnry3 = 2

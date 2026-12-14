@@ -1,0 +1,74 @@
+Check Keywords "Warn"
+
+Header
+  Mesh DB "." "support"
+  Results Directory "res"
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 3D
+  Simulation Type = Steady
+  Output Intervals = 1
+  Steady State Max Iterations = 1
+  Post File = "support.vtu"
+End
+
+Body 1
+  Target Bodies(1) = 1
+  Equation = 1
+  Material = 1
+End
+
+Material 1
+  Poisson Ratio = Real 0.30
+  Youngs Modulus = Real 3.0E6
+  Shell Thickness = Real 0.25
+  Density = Real 0.2833
+End
+
+Equation 1
+  Active Solvers(2) = 1 2 
+End
+
+! Solver 1: Assembles the shell stiffness matrix and boundary conditions
+Solver 1
+  Equation = "Shell equations"
+  Procedure = "ShellSolver" "ShellSolver"
+  Large Deflection = False
+  Displace Mesh = False
+  Nonlinear System Max Iterations = 1
+  Nonlinear System Convergence Tolerance = 1e-7
+
+  Linear System Solver = Iterative
+  Linear System Iterative Method = GCR
+  Linear System Max Iterations = 1
+  Linear System Abort Not Converged = False
+  Steady State Convergence Tolerance = 1e-09
+  Calculate Stresses = True
+End
+
+! Solver 2: Injects MPCs, condenses orphan node 2329 load, and solves via MUMPS
+Solver 2
+  Equation = "Apply MPCs and Solve"
+  Procedure = "MPCAssembly" "MPCAssembler"
+  Target Solver = Integer 1
+  Solve Target System = Logical True
+
+  MPC File = String "6dof.inp"
+  MPC Penalty Factor = Real 1.0e5
+  MPC Load Node = Integer 2329
+  MPC Load Vector(3) = Real 10000.0 10000.0 10000.0
+
+  Linear System Solver = Direct
+  Linear System Direct Method = Mumps
+  Linear System Refactorize = Logical True
+End
+
+
+Boundary Condition 1
+  Target Boundaries(1) = 1
+  U 1 = Real 0.0
+  U 2 = Real 0.0
+  U 3 = Real 0.0
+End

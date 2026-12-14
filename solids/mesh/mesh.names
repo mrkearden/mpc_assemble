@@ -1,0 +1,9 @@
+! ----- names for bodies -----
+$ Group_1 = 1
+$ Group_2 = 2
+$ Group_3 = 3
+$ Group_4 = 4
+! ----- names for boundaries -----
+$ slave = 1
+$ fix = 2
+$ bnry7 = 3
